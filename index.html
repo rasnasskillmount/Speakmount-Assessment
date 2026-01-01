@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Speakmount | Assessment Portal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg: #050505;
+            --card: #111111;
+            --accent: #ffffff;
+            --border: #222222;
+            --text-secondary: #888888;
+            --error: #ff4444;
+            --success: #00ff88;
+        }
+
+        /* Prevent Text Selection */
+        * { 
+            box-sizing: border-box; 
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+        }
+        
+        input, select { -webkit-user-select: text; user-select: text; }
+
+        body { 
+            font-family: 'Outfit', sans-serif; 
+            background-color: var(--bg);
+            background-image: radial-gradient(circle at 2px 2px, #1a1a1a 1px, transparent 0);
+            background-size: 32px 32px;
+            margin: 0; color: #fff;
+            display: flex; flex-direction: column; min-height: 100vh;
+        }
+
+        header { 
+            padding: 20px 6%; 
+            display: flex; justify-content: space-between; align-items: center; 
+            background: rgba(5, 5, 5, 0.8); backdrop-filter: blur(15px);
+            position: sticky; top: 0; z-index: 1000; border-bottom: 1px solid var(--border);
+        }
+
+        .brand-container { display: flex; align-items: center; gap: 15px; }
+        .logo-box { width: 40px; height: 40px; background: #fff; border-radius: 8px; display: flex; justify-content: center; align-items: center; overflow: hidden; }
+        .logo-box img { max-width: 85%; max-height: 85%; object-fit: contain; }
+        .brand { font-family: 'Space Grotesk'; font-size: 1.4rem; font-weight: 700; letter-spacing: -1px; }
+        .brand span { color: var(--text-secondary); font-weight: 300; }
+
+        #timerBox { font-family: 'Space Grotesk'; font-size: 0.9rem; padding: 8px 16px; border-radius: 8px; border: 1px solid var(--border); background: #000; display: none; color: #fff; }
+        
+        @keyframes pulse-red { 0% { box-shadow: 0 0 0 0 rgba(255, 68, 68, 0.4); } 70% { box-shadow: 0 0 0 10px rgba(255, 68, 68, 0); } 100% { box-shadow: 0 0 0 0 rgba(255, 68, 68, 0); } }
+        .timer-warning { color: var(--error) !important; border-color: var(--error) !important; animation: pulse-red 2s infinite; }
+
+        .container { max-width: 600px; width: 92%; margin: 60px auto; flex: 1; }
+        .box { background: var(--card); padding: 45px; border: 1px solid var(--border); border-radius: 24px; box-shadow: 0 30px 60px rgba(0,0,0,0.6); animation: fadeIn 0.6s ease; }
+
+        h1 { font-family: 'Space Grotesk'; font-size: 2.2rem; margin: 0 0 10px 0; letter-spacing: -1px; }
+        .desc { color: var(--text-secondary); margin-bottom: 35px; font-size: 1rem; }
+
+        .field { margin-bottom: 24px; }
+        label { display: block; font-size: 0.75rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 1px; }
+        input, select { width: 100%; padding: 16px; border: 1px solid var(--border); border-radius: 12px; background: #000; color: #fff; font-size: 1rem; outline: none; }
+
+        .btn-main { background: #fff; color: #000; border: none; padding: 18px; font-weight: 700; width: 100%; cursor: pointer; border-radius: 12px; font-size: 1rem; margin-top: 10px; display: flex; justify-content: center; align-items: center; gap: 10px; }
+        .btn-main:hover { transform: translateY(-2px); background: #f0f0f0; }
+
+        .q-card { margin-top: 32px; border-top: 1px solid var(--border); padding-top: 32px; }
+        .q-title { font-size: 1.15rem; font-weight: 600; margin-bottom: 20px; line-height: 1.4; }
+        .option { display: flex; align-items: center; padding: 16px; border: 1px solid var(--border); border-radius: 14px; margin-bottom: 12px; cursor: pointer; background: rgba(255,255,255,0.01); }
+        .option.selected { background: #fff; color: #000; border-color: #fff; font-weight: 600; }
+        .option input { display: none; }
+
+        .score-display { font-family: 'Space Grotesk'; font-size: 5rem; font-weight: 700; margin: 20px 0; }
+        .status-pill { display: inline-block; padding: 6px 14px; border-radius: 100px; font-size: 0.8rem; font-weight: 700; background: #222; margin-bottom: 20px; }
+
+        #reviewSection { margin-top: 40px; text-align: left; border-top: 1px solid var(--border); padding-top: 30px; }
+        .review-item { margin-bottom: 20px; padding: 15px; border-radius: 12px; background: rgba(255,255,255,0.03); font-size: 0.9rem; }
+        .rev-q { font-weight: 600; margin-bottom: 8px; display: block; }
+        .rev-ans { display: block; margin-top: 4px; }
+        .text-err { color: var(--error); }
+        .text-suc { color: var(--success); }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+        @media print { .btn-main, header, #reviewSection { display: none; } .box { border: none; box-shadow: none; } * { -webkit-user-select: auto; user-select: auto; } }
+    </style>
+</head>
+<body oncontextmenu="return false;">
+
+<header>
+    <div class="brand-container">
+        <div class="logo-box"><img src="Speakmount.jpg" alt="Logo" onerror="this.parentElement.style.display='none'"></div>
+        <div class="brand">Speakmount <span>// ASSESSMENT</span></div>
+    </div>
+    <div id="timerBox"><i class="fa-regular fa-clock"></i> <span id="timeLeft">10:00</span></div>
+</header>
+
+<div class="container">
+    <div class="box" id="step1">
+        <h1>Welcome</h1>
+        <p class="desc">Initialize your professional eligibility profile.</p>
+        <div class="field">
+            <label>Name</label>
+            <input type="text" id="studentName" placeholder="Full Name">
+        </div>
+        <div class="field">
+            <label>Mobile Number</label>
+            <input type="tel" id="studentPhone" placeholder="10 Digits" maxlength="10">
+        </div>
+        <button class="btn-main" onclick="goStep2()">Start Assessment <i class="fa-solid fa-arrow-right-long"></i></button>
+    </div>
+
+    <div class="box" id="step2" style="display:none">
+        <h1>Course</h1>
+        <p class="desc">Select your specialization</p>
+        <div class="field">
+            <label>Stream</label>
+            <select id="course" onchange="startAssessment()">
+                <option value="">-- Choose Course --</option>
+                <option value="bba">BBA</option><option value="bcom">Bcom</option><option value="bca">BCA</option><option value="bsc">Bsc</option><option value="ba">BA</option><option value="mba">MBA</option><option value="mcom">Mcom</option><option value="mca">MCA</option><option value="msc">Msc</option><option value="ma">MA</option><option value="other">Other</option>
+            </select>
+        </div>
+        <div id="qDisplay" style="display:none"></div>
+        <div id="finalize" style="display:none; margin-top: 40px; border-top: 1px solid var(--border); padding-top: 30px;">
+            <button class="btn-main" id="submitBtn" onclick="handleFinish()">Submit Analysis <i class="fa-solid fa-cloud-arrow-up"></i></button>
+        </div>
+    </div>
+
+    <div class="box" id="step3" style="display:none; text-align: center;">
+        <div class="status-pill" id="finalStatus">STATUS</div>
+        <h1>Assessment Score.</h1>
+        <div class="score-display" id="finalScore">0/0</div>
+        <button class="btn-main" onclick="window.print()"><i class="fa-solid fa-file-pdf"></i> Download Transcript</button>
+        
+        <div id="reviewSection">
+            <h3 style="font-family: 'Space Grotesk'; margin-bottom: 20px;">Review Analysis</h3>
+            <div id="reviewList"></div>
+        </div>
+    </div>
+</div>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-app.js";
+    import { getFirestore, collection, addDoc } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-firestore.js";
+
+    // Anti-Cheat Script
+    document.addEventListener('keydown', e => {
+        if (e.ctrlKey && (e.key === 'c' || e.key === 'u' || e.key === 's' || e.key === 'a')) e.preventDefault();
+        if (e.key === 'F12') e.preventDefault();
+    });
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyA54xOf24nNIUFwvb-5AfrsU6p90DctTUo",
+        authDomain: "speakmount-7d0de.firebaseapp.com",
+        projectId: "speakmount-7d0de",
+        storageBucket: "speakmount-7d0de.firebasestorage.app",
+        messagingSenderId: "596785765934",
+        appId: "1:596785765934:web:143316a493b18a695a89bf"
+    };
+
+    const db = getFirestore(initializeApp(firebaseConfig));
+    let timer, shuffledQuestions = [];
+
+    const questionBank = [
+        {q:"Choose the word that best completes: The professor asked for a concise summary.", o:["long","unclear","brief","detailed"], a:"brief"},
+        {q:"Choose the correct verb: She _____ to the library every weekend.", o:["go","goes","going","went"], a:"goes"},
+        {q:"'Despite heavy rain, the team continued practice.' This suggests?", o:["Stopped practicing","Practiced despite rain","Waited for stop","Canceled session"], a:"Practiced despite rain"},
+        {q:"Which sentence is grammatically correct?", o:["She don’t like...","She doesn’t likes...","She doesn’t like to eat spicy food.","She don’t likes..."], a:"She doesn’t like to eat spicy food."},
+        {q:"Best topic sentence for 'Benefits of Reading'?", o:["Reading is common","Books are long","Reading provides knowledge and focus","Some dislike reading"], a:"Reading provides knowledge and focus"},
+        {q:"The instructions were very _____, so everyone understood.", o:["confusing","clear","difficult","noisy"], a:"clear"},
+        {q:"They _____ football after school every day.", o:["plays","played","play","playing"], a:"play"},
+        {q:"'She studied hard, so she passed.' suggests?", o:["Failed exam","Did not study","Studying helped pass","Exam was easy"], a:"Studying helped pass"},
+        {q:"Choose correct sentence:", o:["He have completed","He has complete","He has completed the work.","He have complete"], a:"He has completed the work."},
+        {q:"Best synonym for 'happy':", o:["sad","angry","joyful","tired"], a:"joyful"},
+        {q:"I _____ my keys on the table yesterday.", o:["leave","leaves","left","leaving"], a:"left"},
+        {q:"'He whispered so no one could hear.' Why?", o:["Angry","Tired","Keep it secret","Wanted to shout"], a:"Keep it secret"},
+        {q:"Choose correct sentence:", o:["There is many reasons","There are many reason","There are many reasons to study.","There is many reason"], a:"There are many reasons to study."},
+        {q:"She spoke _____ during the meeting.", o:["confident","confidence","confidently","confidents"], a:"confidently"},
+        {q:"_____ you finish your homework?", o:["Did","Do","Does","Doing"], a:"Did"},
+        {q:"'Although he was tired, he continued working.' means?", o:["Stopped working","Rested","Worked despite fatigue","Was not tired"], a:"Worked despite fatigue"},
+        {q:"Choose correct sentence:", o:["She can sings","She can sing very well.","She can singing","She cans sing"], a:"She can sing very well."},
+        {q:"Best antonym for 'difficult':", o:["hard","simple","complex","tough"], a:"simple"},
+        {q:"The cat is hiding _____ the table.", o:["on","in","under","over"], a:"under"},
+        {q:"Best topic sentence for healthy eating?", o:["People eat daily","Healthy eating helps energy and immunity","Junk tastes good","Sweets are liked"], a:"Healthy eating helps energy and immunity"}
+    ];
+
+    function shuffle(array) {
+        let a = [...array];
+        for (let i = a.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
+    }
+
+    window.goStep2 = () => {
+        if(document.getElementById('studentName').value && document.getElementById('studentPhone').value.length === 10) {
+            document.getElementById('step1').style.display = 'none';
+            document.getElementById('step2').style.display = 'block';
+        } else alert("Please enter name and 10-digit mobile number.");
+    };
+
+    window.startAssessment = () => {
+        if(!document.getElementById('course').value) return;
+        shuffledQuestions = shuffle(questionBank);
+        document.getElementById('qDisplay').innerHTML = shuffledQuestions.map((q, i) => `
+            <div class="q-card">
+                <div class="q-title">${i+1}. ${q.q}</div>
+                ${q.o.map(opt => `<label class="option"><input type="radio" name="q${i}" value="${opt}" onchange="selectOpt(this)"> ${opt}</label>`).join('')}
+            </div>
+        `).join('');
+        document.getElementById('qDisplay').style.display = 'block';
+        document.getElementById('finalize').style.display = 'block';
+        document.getElementById('timerBox').style.display = 'block';
+        if(!timer) startClock();
+    };
+
+    window.selectOpt = (el) => {
+        el.closest('.q-card').querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
+        el.parentElement.classList.add('selected');
+    };
+
+    function startClock() {
+        let sec = 300;
+        const timerBox = document.getElementById('timerBox');
+        timer = setInterval(() => {
+            let m = Math.floor(sec/60), s = sec%60;
+            document.getElementById('timeLeft').innerText = `${m}:${s<10?'0':''}${s}`;
+            if(sec === 60) timerBox.classList.add('timer-warning');
+            if(sec-- <= 0) { clearInterval(timer); alert("Time is up! Auto-submitting..."); finishModule(); }
+        }, 1000);
+    }
+
+    window.handleFinish = () => { if(confirm("Submit Assessment?")) finishModule(); };
+
+    window.finishModule = async () => {
+        clearInterval(timer);
+        const btn = document.getElementById('submitBtn');
+        btn.disabled = true; btn.innerText = "Analyzing...";
+        let score = 0, reviewHtml = "";
+        
+        shuffledQuestions.forEach((q, i) => {
+            const sel = document.querySelector(`input[name="q${i}"]:checked`);
+            const val = sel ? sel.value : "No Answer";
+            const isCorrect = val === q.a;
+            if(isCorrect) score++;
+            
+            reviewHtml += `
+                <div class="review-item">
+                    <span class="rev-q">${i+1}. ${q.q}</span>
+                    <span class="rev-ans ${isCorrect?'text-suc':'text-err'}">Your Answer: ${val}</span>
+                    ${!isCorrect ? `<span class="rev-ans text-suc">Correct: ${q.a}</span>` : ''}
+                </div>`;
+        });
+
+        const totalQ = shuffledQuestions.length;
+        const status = (score/totalQ) >= 0.5 ? "QUALIFIED" : "TRAINING RECOMMENDED";
+        
+        try {
+            await addDoc(collection(db, "students"), {
+                name: document.getElementById('studentName').value,
+                phone: document.getElementById('studentPhone').value,
+                course: document.getElementById('course').value,
+                score: `${score}/${totalQ}`,
+                status: status,
+                date: new Date().toLocaleString()
+            });
+
+            document.getElementById('step2').style.display = 'none';
+            document.getElementById('step3').style.display = 'block';
+            document.getElementById('finalScore').innerText = `${score}/${totalQ}`;
+            document.getElementById('finalStatus').innerText = status;
+            document.getElementById('reviewList').innerHTML = reviewHtml;
+            document.getElementById('timerBox').style.display = 'none';
+        } catch (e) {
+            alert("Connection error. Retrying...");
+            btn.disabled = false; btn.innerText = "Retry Submission";
+        }
+    };
+</script>
+</body>
+</html>
